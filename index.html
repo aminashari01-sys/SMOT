@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#102b52">
+  <meta name="description" content="Sistem Manajemen Organisasi Terpadu">
+  <meta name="application-name" content="SMOT">
+  <title>SMOT — Sistem Manajemen Organisasi Terpadu</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/smot-192.png">
+  <link rel="apple-touch-icon" href="./icons/smot-192.png">
+  <style>
+    :root { color-scheme: light; --navy:#102b52; --blue:#1c4c85; }
+    * { box-sizing:border-box; }
+    html,body { margin:0; width:100%; height:100%; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:#f3f6fb; }
+    .shell { min-height:100%; display:flex; flex-direction:column; }
+    header { min-height:56px; display:flex; align-items:center; gap:12px; padding:9px 16px; background:var(--navy); color:#fff; box-shadow:0 2px 10px #0002; z-index:2; }
+    .mark { width:36px;height:36px;border-radius:10px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:900;letter-spacing:-1px; }
+    .brand { min-width:0; flex:1; }
+    .brand strong { display:block;font-size:15px;line-height:1.2; }
+    .brand small { display:block;opacity:.8;font-size:11px;margin-top:2px; }
+    .status { font-size:11px;white-space:nowrap;opacity:.9; }
+    main { flex:1; min-height:0; position:relative; }
+    iframe { display:block;width:100%;height:calc(100dvh - 56px);min-height:500px;border:0;background:#fff; }
+    .fallback { position:absolute; inset:0; display:none; align-items:center; justify-content:center; padding:24px; background:#f3f6fb; }
+    .panel { max-width:480px; width:100%; background:white; padding:24px; border-radius:18px; box-shadow:0 8px 32px #102b5218; text-align:center; }
+    .panel h2 { margin:0 0 10px;color:var(--navy);font-size:20px; }
+    .panel p { color:#4b5563;line-height:1.55;font-size:14px; }
+    .btn { display:inline-block;border:0;border-radius:12px;padding:13px 18px;background:var(--blue);color:white;text-decoration:none;font-weight:700;cursor:pointer; }
+    .sub { font-size:12px!important;color:#6b7280!important;margin-top:14px; }
+    @media (max-width:600px) { header { min-height:52px;padding:8px 12px; } iframe { height:calc(100dvh - 52px);min-height:480px; } .status { display:none; } }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="mark">SM</div>
+    <div class="brand"><strong>SMOT</strong><small>Sistem Manajemen Organisasi Terpadu</small></div>
+    <div class="status" id="netStatus">Menghubungkan…</div>
+  </header>
+  <main>
+    <iframe id="smotFrame" title="Aplikasi SMOT" src="https://script.google.com/macros/s/AKfycbxcNmy2Aq5X90iELOHTR9mv0NLpfKQ_bfcDnXp82vlLIkMtx-XQZePgFatBxPx5T8Fg/exec" allow="clipboard-read; clipboard-write; fullscreen"></iframe>
+    <section class="fallback" id="fallback">
+      <div class="panel">
+        <h2>SMOT belum dapat ditampilkan di dalam aplikasi</h2>
+        <p>Web App Google Apps Script mungkin membatasi tampilan di dalam bingkai. Buka SMOT melalui tombol di bawah. Untuk tampilan terintegrasi di dalam PWA, pengaturan izin bingkai pada Web App perlu mengizinkan SMOT ditampilkan.</p>
+        <a class="btn" href="https://script.google.com/macros/s/AKfycbxcNmy2Aq5X90iELOHTR9mv0NLpfKQ_bfcDnXp82vlLIkMtx-XQZePgFatBxPx5T8Fg/exec" target="_blank" rel="noopener">Buka SMOT</a>
+        <p class="sub">Pastikan perangkat terhubung ke internet.</p>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+  const frame = document.getElementById('smotFrame');
+  const status = document.getElementById('netStatus');
+  const fallback = document.getElementById('fallback');
+  status.textContent = navigator.onLine ? 'Online' : 'Offline';
+  window.addEventListener('online', () => status.textContent = 'Online');
+  window.addEventListener('offline', () => status.textContent = 'Offline — perlu internet');
+  let loaded = false;
+  frame.addEventListener('load', () => { loaded = true; status.textContent = 'SMOT terhubung'; });
+  // Browser tidak mengizinkan pemeriksaan isi iframe lintas-domain. Tombol buka langsung
+  // tetap disediakan sebagai jalur cadangan bila kebijakan Google menolak embedding.
+  setTimeout(() => {
+    if (!loaded) { fallback.style.display = 'flex'; status.textContent = 'Perlu dibuka langsung'; }
+  }, 12000);
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
+  }
+</script>
+</body>
+</html>
