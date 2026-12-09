@@ -8,13 +8,13 @@
   <meta name="application-name" content="SMOT">
   <title>SMOT — Sistem Manajemen Organisasi Terpadu</title>
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./smot-192.png">
-<link rel="apple-touch-icon" href="./smot-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./smot-192.png">
+  <link rel="apple-touch-icon" href="./smot-192.png">
   <style>
     :root { color-scheme: light; --navy:#102b52; --blue:#1c4c85; }
     * { box-sizing:border-box; }
-    html,body { margin:0; width:100%; height:100%; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:#f3f6fb; }
-    .shell { min-height:100%; display:flex; flex-direction:column; }
+    html,body { margin:0; width:100%; min-height:100%; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:#f3f6fb; }
+    .shell { min-height:100dvh; display:flex; flex-direction:column; }
     header { min-height:56px; display:flex; align-items:center; gap:12px; padding:9px 16px; background:var(--navy); color:#fff; box-shadow:0 2px 10px #0002; z-index:2; }
     .mark { width:36px;height:36px;border-radius:10px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:900;letter-spacing:-1px; }
     .brand { min-width:0; flex:1; }
@@ -23,7 +23,7 @@
     .status { font-size:11px;white-space:nowrap;opacity:.9; }
     main { flex:1; min-height:0; position:relative; }
     iframe { display:block;width:100%;height:calc(100dvh - 56px);min-height:500px;border:0;background:#fff; }
-    .fallback { position:absolute; inset:0; display:none; align-items:center; justify-content:center; padding:24px; background:#f3f6fb; }
+    .fallback { position:relative; display:none; align-items:center; justify-content:center; padding:24px; background:#f3f6fb; min-height:70vh; }
     .panel { max-width:480px; width:100%; background:white; padding:24px; border-radius:18px; box-shadow:0 8px 32px #102b5218; text-align:center; }
     .panel h2 { margin:0 0 10px;color:var(--navy);font-size:20px; }
     .panel p { color:#4b5563;line-height:1.55;font-size:14px; }
@@ -35,7 +35,7 @@
 <body>
 <div class="shell">
   <header>
-    <div class="mark">SM</div>
+    <img src="./smot-192.png" alt="" width="36" height="36" style="border-radius:10px;object-fit:cover">
     <div class="brand"><strong>SMOT</strong><small>Sistem Manajemen Organisasi Terpadu</small></div>
     <div class="status" id="netStatus">Menghubungkan…</div>
   </header>
@@ -60,13 +60,15 @@
   window.addEventListener('offline', () => status.textContent = 'Offline — perlu internet');
   let loaded = false;
   frame.addEventListener('load', () => { loaded = true; status.textContent = 'SMOT terhubung'; });
-  // Browser tidak mengizinkan pemeriksaan isi iframe lintas-domain. Tombol buka langsung
-  // tetap disediakan sebagai jalur cadangan bila kebijakan Google menolak embedding.
   setTimeout(() => {
     if (!loaded) { fallback.style.display = 'flex'; status.textContent = 'Perlu dibuka langsung'; }
   }, 12000);
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./service-worker.js', {scope: './'})
+        .then(reg => console.log('SMOT service worker:', reg.scope))
+        .catch(err => console.error('SMOT service worker gagal:', err));
+    });
   }
 </script>
 </body>
